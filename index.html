@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>CNPJ Viewer Brutal</title>
+  <style>
+    body {
+      background: #0e0e0e;
+      color: #eaeaea;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    button {
+      background: #ff0033;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #cc0028;
+    }
+    .box {
+      display: none;
+      background: #1a1a1a;
+      padding: 15px;
+      margin-top: 10px;
+      border-left: 4px solid #ff0033;
+    }
+    h2 {
+      color: #ff0033;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+
+<h1>☠️ CNPJ INTEL – VISÃO ÚNICA</h1>
+
+<button onclick="loadCNPJ()">CARREGAR DADOS</button>
+<button onclick="toggle('geral')">GERAL</button>
+<button onclick="toggle('endereco')">ENDEREÇO</button>
+<button onclick="toggle('atividade')">ATIVIDADES</button>
+<button onclick="toggle('socios')">SÓCIOS</button>
+<button onclick="toggle('raw')">RAW JSON</button>
+
+<div id="geral" class="box"></div>
+<div id="endereco" class="box"></div>
+<div id="atividade" class="box"></div>
+<div id="socios" class="box"></div>
+<div id="raw" class="box"></div>
+
+<script>
+const cnpj = "55884320000143"; // sem máscara
+
+async function loadCNPJ() {
+  const url = `https://brasilapi.com.br/api/cnpj/v1/${cnpj}`;
+  const res = await fetch(url);
+  const data = await res.json();
+
+  document.getElementById("geral").innerHTML = `
+    <h2>📌 DADOS GERAIS</h2>
+    <p><b>Razão Social:</b> ${data.razao_social}</p>
+    <p><b>Nome Fantasia:</b> ${data.nome_fantasia}</p>
+    <p><b>Situação:</b> ${data.descricao_situacao_cadastral}</p>
+    <p><b>Capital Social:</b> R$ ${data.capital_social}</p>
+    <p><b>Abertura:</b> ${data.data_inicio_atividade}</p>
+  `;
+
+  document.getElementById("endereco").innerHTML = `
+    <h2>📍 ENDEREÇO</h2>
+    <p>${data.logradouro}, ${data.numero}</p>
+    <p>${data.bairro} - ${data.municipio}/${data.uf}</p>
+    <p>CEP: ${data.cep}</p>
+  `;
+
+  document.getElementById("atividade").innerHTML = `
+    <h2>🏭 ATIVIDADE</h2>
+    <p><b>CNAE Principal:</b> ${data.cnae_fiscal_descricao}</p>
+    <pre>${JSON.stringify(data.cnaes_secundarios, null, 2)}</pre>
+  `;
+
+  document.getElementById("socios").innerHTML = `
+    <h2>👥 SÓCIOS</h2>
+    <pre>${JSON.stringify(data.qsa, null, 2)}</pre>
+  `;
+
+  document.getElementById("raw").innerHTML = `
+    <h2>🧾 JSON BRUTO</h2>
+    <pre>${JSON.stringify(data, null, 2)}</pre>
+  `;
+}
+
+function toggle(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === "block" ? "none" : "block";
+}
+</script>
+
+</body>
+</html>
